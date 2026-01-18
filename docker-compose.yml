@@ -1,0 +1,36 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: ["start-dev"]
+    ports:
+      - "9001:8080"
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/testdb
+      - KC_DB_USERNAME=localmaster
+      - KC_DB_PASSWORD=qwer1234
+      - KC_SPI_THEME_DEFAULT=custom-login
+      - KC_SPI_THEME_LOGIN_DEFAULT=custom-login
+      - KC_THEME_CACHE_THEMES=false
+      - KC_THEME_CACHE_TEMPLATES=false
+      - KEYCLOAK_DEFAULT_LOCALE=ko
+    volumes:
+      - ./keycloak-theme/custom-login:/opt/keycloak/themes/custom-login
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine3.21
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=localmaster
+      - POSTGRES_PASSWORD=qwer1234
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
